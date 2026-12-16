@@ -17,6 +17,9 @@ import { LEDGER_KINDS, LEDGER_META, recentFinancialYears, type LedgerKind } from
 import { LedgerFilters } from "./ledger-filters";
 import { JournalEntryDialog } from "./journal-dialog";
 
+// Rendering tens of thousands of rows server-side keeps the page on its loading skeleton.
+const MAX_VISIBLE_ROWS = 500;
+
 export const metadata = { title: "Ledger — Technic Technologies" };
 
 export default async function LedgerPage({
@@ -103,6 +106,12 @@ export default async function LedgerPage({
             <StatCard label="Closing balance" value={`${fmt(Math.abs(ledger.closingBalance))} ${ledger.closingSide}`} tone="info" animate={false} />
           </div>
 
+          {ledger.rows.length > MAX_VISIBLE_ROWS ? (
+            <p className="no-print rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              Showing the latest {MAX_VISIBLE_ROWS} of {ledger.rows.length} entries. Totals and balances cover the
+              whole selected range — narrow the date range to see older entries.
+            </p>
+          ) : null}
           <Card>
             <CardContent className="overflow-x-auto p-0">
               <Table>
@@ -118,7 +127,7 @@ export default async function LedgerPage({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {ledger.rows.map((row) => (
+                  {(ledger.rows.length > MAX_VISIBLE_ROWS ? ledger.rows.slice(-MAX_VISIBLE_ROWS) : ledger.rows).map((row) => (
                     <TableRow key={row.key} className={row.isOpening ? "bg-muted/50 font-medium" : undefined}>
                       <TableCell className="whitespace-nowrap">{row.date ? formatDate(row.date) : "—"}</TableCell>
                       <TableCell className="max-w-md">

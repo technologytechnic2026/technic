@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { FetchTimeout } from "@/components/layout/fetch-timeout";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireUser } from "@/lib/session";
 
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         permissions: user.permissions,
       }}
     >
+      <FetchTimeout />
       {children}
     </AppShell>
   );

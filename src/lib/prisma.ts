@@ -14,6 +14,10 @@ const createPrismaClient = (): PrismaClient => {
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 15000,
       keepAlive: true,
+      // A hung query must fail (and surface error.tsx) instead of leaving the page on its skeleton.
+      statement_timeout: Number(process.env.PG_STMT_MS ?? 45_000),
+      query_timeout: Number(process.env.PG_STMT_MS ?? 45_000) + 5_000,
+      idle_in_transaction_session_timeout: 60_000,
     });
     pool.on("error", (err) => {
       console.warn("Postgres pool client warning:", err.message);
